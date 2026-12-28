@@ -1,0 +1,7 @@
+{
+  "report": false,
+  "packs": [
+    { "pack": "claw-quick5" },
+    { "pack": "humaneval-base10", "tasks": ["humaneval-000", "humaneval-001", "humaneval-002", "humaneval-003", "humaneval-004"] }
+  ]
+}

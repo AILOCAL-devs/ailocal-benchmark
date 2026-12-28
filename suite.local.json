@@ -1,0 +1,10 @@
+{
+  "report": true,
+  "packs": [
+    { "pack": "claw-full15", "tasks": ["T002_email_triage", "T004_calendar_scheduling", "T006_email_reply_draft", "T008_todo_management", "T010_contact_lookup", "T012_expense_report", "T014_meeting_notes", "T016_kb_search", "T018_ticket_triage", "T044_service_outage_research"] },
+    { "pack": "humaneval-base10" },
+    { "pack": "mbpp-base10" },
+    { "pack": "lcb-v6-stdin10" },
+    { "pack": "bigcode-hard10" }
+  ]
+}

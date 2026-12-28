@@ -1,0 +1,70 @@
+name: validate
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  ranking-e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Install and check syntax
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm audit --omit=dev --audit-level=high
+          node --check main.mjs
+          node --check suite.mjs
+          node --check export.mjs
+      - name: Verify Pi Day/Night export ranking
+        run: node test/ranking_e2e.mjs
+  benchmark-e2e:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - suite: workspace
+            script: e2e.mjs
+          - suite: claw-security
+            script: claw_e2e.mjs
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Install harness and verifiers
+        run: |
+          python -m pip install -r requirements.txt
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm audit --omit=dev --audit-level=high
+      - name: Install Claw security dependencies
+        if: matrix.suite == 'claw-security'
+        run: python -m pip install -r claw-requirements.txt
+      - name: Verify LiveCodeBench importer security
+        if: matrix.suite == 'workspace'
+        run: python test/lcb_import_security.py
+      - name: Standalone Pi E2E
+        env:
+          TMPDIR: ${{ runner.temp }}
+        run: BENCHMARK_PYTHON="$(command -v python)" node test/${{ matrix.script }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.suite }}-evidence
+          path: |
+            ${{ runner.temp }}/pi-*-e2e*/verification.json
+            ${{ runner.temp }}/pi-*-e2e*/results.db
+            ${{ runner.temp }}/pi-*-e2e*/*.log
+            ${{ runner.temp }}/pi-*-e2e*/benchmark-artifacts/
+            ${{ runner.temp }}/pi-*-e2e*/benchmark-reports/
+            ${{ runner.temp }}/pi-*-e2e*/web-security/
+            ${{ runner.temp }}/pi-*-e2e*/integrity/

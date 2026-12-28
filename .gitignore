@@ -1,0 +1,17 @@
+node_modules/
+venv/
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+.env
+.env.*
+!.env.example
+results.db*
+benchmark-artifacts/
+benchmark-workspaces/
+benchmark-reports/
+artifacts/
+packs/*/
+!packs/README.md
+!packs/.gitattributes
